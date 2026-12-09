@@ -44,3 +44,20 @@ def test_real_web_search():
         pytest.skip("TAVILY_API_KEY is not set")
     r = web_search(WebSearchInput(query="Sony WH-XB910N specifications", max_results=3))
     assert r.results and all(x.url.startswith("http") for x in r.results)
+
+
+def test_it04_similar_products_speed_on_the_full_database():
+    """Cold < 3 s and warm < 0.5 s in a mid-size category (Headphones & Earbuds, ~9k)."""
+    from product_intel.tools import similar_products
+    from product_intel.tools.similar_products import SimilarInput, find_similar_products
+
+    similar_products._cache.clear()
+    params = SimilarInput(product_id="B09CGB6VRR", cheaper_only=True)
+    started = time.perf_counter()
+    result = find_similar_products(params)
+    cold = time.perf_counter() - started
+    started = time.perf_counter()
+    find_similar_products(params)
+    warm = time.perf_counter() - started
+    assert cold < 3.0 and warm < 0.5, (cold, warm)
+    assert result.similar and all(x.price_difference.amount < 0 for x in result.similar)

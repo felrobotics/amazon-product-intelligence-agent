@@ -1,5 +1,6 @@
 """Shared fixtures (spec 09 §2): a small database built by the real ingestion code."""
 
+import json
 import os
 from pathlib import Path
 
@@ -26,7 +27,10 @@ def isolated_env(request, monkeypatch):
 @pytest.fixture(scope="session")
 def fixture_build(tmp_path_factory) -> BuildResult:
     db = tmp_path_factory.mktemp("db") / "amazon_products.db"
-    return build_database(FIXTURES, db, chunk_size=7, progress=lambda _: None)
+    result = build_database(FIXTURES, db, chunk_size=7, progress=lambda _: None)
+    # like scripts/create_database.py: the report sits next to the database
+    (db.parent / "ingestion_report.json").write_text(json.dumps(result.report))
+    return result
 
 
 @pytest.fixture(scope="session")

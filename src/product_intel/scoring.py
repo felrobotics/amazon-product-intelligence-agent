@@ -36,10 +36,10 @@ def bayesian_rating(
     return (reviews * rating + prior_weight * prior_mean) / (reviews + prior_weight)
 
 
-def value_score(
+def value_components(
     p: Product, *, prior_mean: float, price_ref: float | None, reviews_ref: int
-) -> float:
-    """0..100, rounded to 1 dp. An unknown rating counts as the prior (as if it had 0 reviews)."""
+) -> dict[str, float]:
+    """The three weighted parts of value_score, in points (they add up to the score)."""
     bayes = bayesian_rating(p.rating, p.reviews_count, prior_mean=prior_mean)
     quality = (bayes if bayes is not None else prior_mean) / 5
     if p.price is None or not price_ref:
@@ -47,8 +47,19 @@ def value_score(
     else:
         price_component = _clamp(price_ref / p.price.amount)
     evidence = _clamp(math.log1p(p.reviews_count) / math.log1p(max(reviews_ref, 1)))
-    score = WEIGHT_QUALITY * quality + WEIGHT_PRICE * price_component + WEIGHT_EVIDENCE * evidence
-    return round(score * 100, 1)
+    return {
+        "rating": WEIGHT_QUALITY * quality * 100,
+        "price": WEIGHT_PRICE * price_component * 100,
+        "reviews": WEIGHT_EVIDENCE * evidence * 100,
+    }
+
+
+def value_score(
+    p: Product, *, prior_mean: float, price_ref: float | None, reviews_ref: int
+) -> float:
+    """0..100, rounded to 1 dp. An unknown rating counts as the prior (as if it had 0 reviews)."""
+    parts = value_components(p, prior_mean=prior_mean, price_ref=price_ref, reviews_ref=reviews_ref)
+    return round(sum(parts.values()), 1)
 
 
 def _db_key(conn: sqlite3.Connection) -> str:

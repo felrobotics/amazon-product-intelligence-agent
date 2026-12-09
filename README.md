@@ -101,7 +101,7 @@ SQLite, so a session can be resumed.
 | 2 | Google Sheets MCP integration | ✅ Done: OAuth sign-in, `just read-sheet` reads the demo sheet through Google's Sheets MCP server, `just test-live` passes |
 | 3 | Core tools: search, comparison, currency, web search | ✅ Done: 4 tools + shared scoring; searches < 100 ms on the full catalog; live currency (COP) and Tavily checks pass |
 | 4 | LaTeX PDF comparison report | ✅ Done: 2-page A4 report with images, shaded comparison table, prices in another currency, summary and recommendation; `just report ID1 ID2` |
-| 5 | Intelligence tools: recommendation, similar products, price, data quality | Not started |
+| 5 | Intelligence tools: recommendation, similar products, price, data quality | ✅ Done: transparent recommendation scores, TF-IDF similar products (0.3 s cold, 5 ms cached), price statistics by category or brand, 9 data-quality checks |
 | 6 | LangGraph agent | Not started |
 | 7 | Testing and demonstration | Not started |
 

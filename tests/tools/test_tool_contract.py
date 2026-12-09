@@ -12,6 +12,10 @@ BAD_INPUT = {
     "compare_products": {"product_id_1": "nope", "product_id_2": "B0HEAD0001"},
     "convert_currency": {"amount": -1, "to_currency": "COP"},
     "web_search": {"query": "x"},
+    "recommend_products": {"max_price": 50},
+    "find_similar_products": {"product_id": "short"},
+    "analyze_prices": {"group_by": "color"},
+    "check_data_quality": {"check_type": "everything"},
     "generate_comparison_pdf": {"product_id_1": "B0HEAD0001", "product_id_2": "B0HEAD0002"},
     "get_product_comparison_pairs": {"currency": "pesos"},
 }
@@ -41,6 +45,10 @@ def test_tool_order_matches_spec():
         "compare_products",
         "convert_currency",
         "web_search",
+        "recommend_products",
+        "find_similar_products",
+        "analyze_prices",
+        "check_data_quality",
         "generate_comparison_pdf",
         "get_product_comparison_pairs",
     ]

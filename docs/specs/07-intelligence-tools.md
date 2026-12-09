@@ -183,6 +183,20 @@ class DataQualityResult(BaseModel):
 
 If `ingestion_report.json` is missing, checks that need it return a note instead of failing.
 
+## 5. Implementation notes (2026-12-09)
+
+- `analyze_prices` with `group_by=brand` leaves out products with no inferred brand (38% of the
+  catalog). Otherwise they would be the largest group every time. The count is returned as
+  `excluded_unknown_brand` and in a note.
+- `find_similar_products` fits TF-IDF on the category pool only (not pool + reference), so one
+  cached index serves every reference product in the category. The reference title is
+  transformed with that index. Pools under 50 titles use `min_df=1`.
+- `QualityCheck` has an extra `note` field (missing report, or "whole source file" scope).
+- Full-text search has no stemming (`unicode61` tokenizer, spec 02): "speaker" does not match
+  "Speakers". A `porter` tokenizer would fix this, at the cost of a database rebuild.
+- Measured on the full database: recommend 18 ms, similar 0.26 s cold / 5 ms warm, prices for a
+  category 22 ms (1.6 s for the whole catalog), data-quality summary 0.4 s.
+
 ## Acceptance criteria
 
 - **IT-01** `recommend_products` on the fixture DB returns a deterministic order, which matches a scoring example worked out by hand in the test.
