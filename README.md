@@ -43,6 +43,48 @@ You talk to the agent in plain language. It picks the right tool for each reques
 | Data Quality Checker | "How many products have missing prices?" |
 | LaTeX PDF Generator | "Make a PDF report comparing these two products" |
 
+### Combining tools
+
+Most real questions need more than one tool. The agent chains them by itself: it turns a
+product name into an ID, then calls the tool that answers the question, then checks the
+candidates. The CLI shows each call as `→ tool(...)`. These are real runs:
+
+**"Something like the Sony WH-XB910N but cheaper"**
+
+```text
+→ search_products(query='Sony WH-XB910N', limit=5)                      # name -> ASIN B09CGB6VRR
+→ find_similar_products(product_id='B09CGB6VRR', cheaper_only=True, limit=8)
+→ search_products(query='Soundcore Q30', category='Headphones & Earbuds', limit=5)
+→ search_products(query='JBL Tune 760NC', category='Headphones & Earbuds', limit=4)
+```
+
+The agent found the product's ID, got the cheaper look-alikes, then searched for well-known
+models from other brands too, since title similarity tends to return the same brand.
+
+**"Find wireless headphones under 100 dollars with at least 4.5 stars, top 3"**
+
+```text
+→ recommend_products(query='wireless headphones', max_price=99.99, min_rating=4.5, limit=8)
+→ recommend_products(query='wireless over ear headphones', max_price=99.99, min_rating=4.5, limit=20)
+→ search_products(query='JBL Tune 510BT', min_rating=4.5, max_price=99.99, limit=3)
+→ search_products(query='Soundcore Q30', min_rating=4.5, max_price=99.99, limit=3)
+→ search_products(query='Sony WH-CH520', min_rating=4.5, max_price=99.99, limit=3)
+```
+
+The first ranking was mostly earbuds, so the agent narrowed the query to over-ear headphones,
+then checked specific models before answering with a top-3 table.
+
+**"Compare the products in the Google Sheet in COP"**
+
+```text
+→ get_product_comparison_pairs(currency='COP')
+  [1/2] row 2 ✓ reports/generated/comparison_B0721L9N3P_B074QMLG8K.pdf
+  [2/2] row 3 ✓ reports/generated/comparison_B098FH5P3C_B09CGB6VRR.pdf
+```
+
+Here the model makes only one call. The application then runs the comparison, the currency
+conversion, the AI summary and the LaTeX PDF for every row itself (see below).
+
 ### Spreadsheet comparison workflow
 
 The main workflow uses a Google Sheet named **Amazon Product Comparisons**. Its
@@ -102,7 +144,7 @@ SQLite, so a session can be resumed.
 | 3 | Core tools: search, comparison, currency, web search | ✅ Done: 4 tools + shared scoring; searches < 100 ms on the full catalog; live currency (COP) and Tavily checks pass |
 | 4 | LaTeX PDF comparison report | ✅ Done: 2-page A4 report with images, shaded comparison table, prices in another currency, summary and recommendation; `just report ID1 ID2` |
 | 5 | Intelligence tools: recommendation, similar products, price, data quality | ✅ Done: transparent recommendation scores, TF-IDF similar products (0.3 s cold, 5 ms cached), price statistics by category or brand, 9 data-quality checks |
-| 6 | LangGraph agent | Not started |
+| 6 | LangGraph agent | ✅ Done: GPT-6.2 Sol picks among 10 tools; the sheet batch runs every row itself (one model call) with AI-written PDF summaries; conversations persist |
 | 7 | Testing and demonstration | Not started |
 
 ## Prerequisites
@@ -141,6 +183,19 @@ downloaded CSVs into the SQLite database that the agent queries. Run the steps i
 - If the database already exists, `just db` refuses to overwrite it. Use `just db --force` to rebuild it.
 - `just db --limit 10000` loads only the first 10,000 products, for a quick test build.
 
+### Using the agent
+
+```bash
+just run                                     # chat; each tool the agent calls is shown as → tool(...)
+just run --thread <id>                       # resume an earlier conversation (the id is printed at start)
+just ask "best headphones under 100 dollars" # one question, then exit
+just compare-sheet --currency COP            # one PDF per row of the Google Sheet
+```
+
+Example questions: *"Compare B098FH5P3C and B09CGB6VRR in COP"*, *"Find cheaper alternatives to
+B09CGB6VRR"*, *"Median price of headphones by brand"*, *"How many products have no price?"*,
+*"Make a PDF comparing B0721L9N3P and B074QMLG8K"*.
+
 Run `just` with no arguments to list every recipe.
 
 ## Configuration (`.env`)
@@ -150,7 +205,7 @@ Run `just` with no arguments to list every recipe.
 | Variable | Used for |
 | -------- | -------- |
 | `KAGGLE_API_TOKEN` | `just download`. Create it at kaggle.com → Settings → API → Create New Token. `KAGGLE_USERNAME` + `KAGGLE_KEY`, or `~/.kaggle/kaggle.json`, also work. |
-| `LLM_MODEL` + provider key | Chat model, e.g. `anthropic:claude-sonnet-5-5` with `ANTHROPIC_API_KEY` |
+| `LLM_MODEL` + provider key | Chat model as `provider:model`, e.g. `openai:gpt-6.2-sol` with `OPENAI_API_KEY` (used here) or `anthropic:claude-sonnet-5-5` with `ANTHROPIC_API_KEY`. Leave `LLM_TEMPERATURE` empty for reasoning models. |
 | `TAVILY_API_KEY` | Web search tool |
 | `EXCHANGE_RATE_API_KEY` | Optional; currency conversion works without it |
 | `GOOGLE_SHEETS_SPREADSHEET_ID`, `GOOGLE_OAUTH_CLIENT_SECRETS_PATH` | Google Sheets MCP input |
@@ -196,8 +251,9 @@ The agent only gets read-only access (`spreadsheets.readonly`) and never writes 
 | `just db [--force] [--limit N]` / `just validate-db` | Build and validate `data/amazon_products.db` (writes `data/ingestion_report.json`) | ✅ |
 | `just mcp-tools [--json] [--read]` | List the Google Sheets MCP tools; `--read` also reads the configured sheet. The first run opens a browser for Google sign-in | ✅ |
 | `just read-sheet` | Read the comparison pairs from the Google Sheet and print them | ✅ |
-| `just report ID1 ID2 [--currency COP]` | Make a comparison PDF in `reports/generated/` with the rule-based summary (the AI summary comes in Phase 6) | ✅ |
-| `just run` / `just compare-sheet` | Interactive agent / batch spreadsheet comparison | Phase 6 |
+| `just report ID1 ID2 [--currency COP]` | Make a comparison PDF in `reports/generated/` with the rule-based summary (no LLM needed) | ✅ |
+| `just run [--thread ID]` / `just ask "…"` | Chat with the agent / ask one question | ✅ |
+| `just compare-sheet [--currency COP]` | Compare every pair in the Google Sheet, one PDF per row | ✅ |
 | `just clean` | Remove caches and generated reports | ✅ |
 
 ## Dataset

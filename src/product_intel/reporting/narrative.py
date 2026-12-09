@@ -2,8 +2,13 @@
 
 from __future__ import annotations
 
+import logging
+from typing import Any
+
 from product_intel.reporting.models import ComparisonNarrative
 from product_intel.tools.product_comparison import ProductComparison
+
+log = logging.getLogger("product_intel.reporting.narrative")
 
 NAME_BY_KEY = {"product_1": "Product 1", "product_2": "Product 2"}
 FALLBACK_WARNING = "AI summary unavailable; generated from rules."
@@ -80,3 +85,42 @@ def fallback_narrative(c: ProductComparison) -> ComparisonNarrative:
         recommendation=recommendation[:600],
         recommended=winner,
     )
+
+
+# --- LLM narrative (spec 08 §4) ---------------------------------------------------------------
+
+
+async def write_narrative(
+    c: ProductComparison, *, model: Any | None = None
+) -> tuple[ComparisonNarrative, list[str]]:
+    """(narrative, warnings). Retries the LLM once, then falls back to the rule-based text.
+
+    `model` is a chat model, or anything with `.with_structured_output(ComparisonNarrative)`.
+    """
+    from langchain_core.messages import HumanMessage, SystemMessage
+
+    from product_intel.prompts.narrative_prompt import NARRATIVE_SYSTEM_PROMPT
+
+    try:
+        if model is None:
+            from product_intel.llm import get_chat_model
+
+            model = get_chat_model()
+        writer = model.with_structured_output(ComparisonNarrative)
+    except Exception as exc:  # no key, unknown provider, ...
+        log.warning("narrative model unavailable: %s", exc)
+        return fallback_narrative(c), [FALLBACK_WARNING]
+
+    messages = [
+        SystemMessage(NARRATIVE_SYSTEM_PROMPT),
+        HumanMessage(c.model_dump_json(exclude_none=True)),
+    ]
+    for attempt in (1, 2):
+        try:
+            result = await writer.ainvoke(messages)
+            if isinstance(result, dict):
+                result = ComparisonNarrative.model_validate(result)
+            return result, []
+        except Exception as exc:
+            log.warning("narrative attempt %d failed: %s: %s", attempt, type(exc).__name__, exc)
+    return fallback_narrative(c), [FALLBACK_WARNING]

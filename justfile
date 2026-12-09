@@ -39,11 +39,15 @@ read-sheet:
 report ID1 ID2 *ARGS:
     uv run python scripts/make_report.py {{ID1}} {{ID2}} {{ARGS}}
 
-# Interactive agent
-run:
-    uv run python main.py
+# Chat with the agent (resume a session with: just run --thread <id>)
+run *ARGS:
+    uv run python main.py {{ARGS}}
 
-# One-shot spreadsheet run (e.g. just compare-sheet --currency COP)
+# Ask the agent one question (e.g. just ask "best headphones under $100")
+ask QUESTION:
+    uv run python main.py ask "{{QUESTION}}"
+
+# Compare every pair in the Google Sheet, one PDF per row (e.g. just compare-sheet --currency COP)
 compare-sheet *ARGS:
     uv run python main.py sheet {{ARGS}}
 

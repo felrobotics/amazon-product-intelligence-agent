@@ -20,7 +20,9 @@ class Settings(BaseSettings):
 
     # LLM
     llm_model: str = "anthropic:claude-sonnet-5-5"
-    llm_temperature: float = 0.0
+    # Unset by default: current reasoning models (GPT-6.x, Claude 5.x) reject a custom value.
+    llm_temperature: float | None = None
+    llm_reasoning_effort: str | None = None  # e.g. "low" for faster OpenAI reasoning models
 
     # Paths (relative paths are resolved against the project root)
     database_path: Path = Path("data/amazon_products.db")

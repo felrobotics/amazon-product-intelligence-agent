@@ -148,6 +148,21 @@ def build_graph(*, model: BaseChatModel | None = None,
 When `LANGSMITH_TRACING=true` and a key is set, LangChain traces automatically. Nothing extra is
 needed. Set `run_name="product-intel-agent"` and pass the `thread_id` as metadata.
 
+## 9. Implementation notes (2026-12-09)
+
+- **Model:** `LLM_MODEL=openai:gpt-6.2-sol`. `LLM_TEMPERATURE` is optional and only sent when it
+  is set, because reasoning models (GPT-6.x, Claude 5.x) reject a custom temperature. The
+  narrative writer therefore does not force 0.2. `LLM_REASONING_EFFORT` (OpenAI only) is
+  optional too. `get_chat_model()` loads `.env` into the environment (no override), so the
+  provider SDK finds its key outside `just` too.
+- `AgentState.pair_results` holds `PairResult.model_dump(mode="json")` dicts, not models, so
+  checkpoints stay plain JSON.
+- `write_narrative` lives in `reporting/narrative.py`, next to `fallback_narrative`. It returns
+  `(narrative, warnings)`. `build_graph(narrative_writer=...)` injects it for tests.
+- CLI: `just run [--thread ID]`, `just ask "…"`, `just compare-sheet [--currency XXX]`.
+- Measured: a catalog question takes ~17 s (5 tool calls); the 2-row sheet with AI summaries
+  and LaTeX takes ~21 s with exactly one agent-model call.
+
 ## Acceptance criteria
 
 - **AG-01** `build_graph()` compiles. `graph.get_graph().draw_mermaid()` matches the diagram in §1 (a snapshot test).

@@ -16,7 +16,7 @@ first, then the code.
 | 05 | [Core tools](05-core-tools.md): search, compare, currency, web    | §4.1–4.4          | Phase 3 ✅    |
 | 06 | [PDF comparison report](06-pdf-report.md)                         | §4.9              | Phase 4 ✅    |
 | 07 | [Intelligence tools](07-intelligence-tools.md): recommend, similar, price, quality | §4.5–4.8 | Phase 5 ✅ |
-| 08 | [LangGraph agent](08-agent-graph.md)                              | §5, §6            | Phase 6       |
+| 08 | [LangGraph agent](08-agent-graph.md)                              | §5, §6            | Phase 6 ✅    |
 | 09 | [Testing & acceptance](09-testing-and-acceptance.md)             | §9 Phase 7        | Phase 7       |
 
 Build in spec order. Each spec ends with a numbered list of acceptance criteria (for example
@@ -59,8 +59,8 @@ These fill gaps or correct assumptions in the draft. Each is explained in the sp
 | ---- | -------- | ----- | --------------------- |
 | Q-01 | ~~Exact tool names and argument shapes of the Google Sheets MCP server.~~ **Answered 2026-12-09**: `get_values(spreadsheetId, range)` returns a `ValueRange` `{range, values}`. See spec 03 Appendix A. | 2 | — |
 | Q-02 | ~~Does the Google MCP endpoint accept a user OAuth token from an installed-app flow?~~ **Answered 2026-12-09: yes**, with a *Desktop app* OAuth client, the `spreadsheets.readonly` scope, and the Sheets MCP API enabled in the client's project. | 2 | — |
-| Q-03 | Default target currency for spreadsheet runs. | 6 | None: prices stay in USD unless the user asks for a currency. |
-| Q-04 | Which chat model is used by default. | 6 | `anthropic:claude-sonnet-5-5`. |
+| Q-03 | ~~Default target currency for spreadsheet runs.~~ **Kept the default:** USD unless the user asks (`just compare-sheet --currency COP`). | 6 | — |
+| Q-04 | ~~Which chat model is used by default.~~ **Answered 2026-12-09:** `openai:gpt-6.2-sol` in `.env` (OpenAI's balanced model, positioned for agents; $2/$10 per 1M tokens). The code default stays `anthropic:claude-sonnet-5-5`. | 6 | — |
 
 ## Non-goals (MVP)
 
