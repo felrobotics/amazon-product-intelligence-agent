@@ -35,6 +35,10 @@ mcp-tools *ARGS:
 read-sheet:
     uv run python scripts/list_mcp_tools.py --read
 
+# Make a comparison PDF with the rule-based summary (e.g. just report B098FH5P3C B09CGB6VRR --currency COP)
+report ID1 ID2 *ARGS:
+    uv run python scripts/make_report.py {{ID1}} {{ID2}} {{ARGS}}
+
 # Interactive agent
 run:
     uv run python main.py

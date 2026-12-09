@@ -8,6 +8,25 @@ PDF** comparison report per pair.
 - Project overview: [`docs/project-draft.md`](docs/project-draft.md)
 - Buildable specs: [`docs/specs/`](docs/specs/00-index.md) (when the two differ, the specs win)
 
+## Example report
+
+For each pair of products, the agent writes a two-page PDF comparison. It shows both products
+side by side, prices converted to another currency (here Colombian pesos), a comparison table
+with the better value shaded green, a value score, and a summary with a recommendation.
+
+<p align="center">
+  <img src="docs/images/report-example.png" alt="First page of a generated PDF comparison report: Bose QuietComfort 45 vs Sony WH-XB910N, with product cards, prices in COP and a comparison table" width="640">
+  <br>
+  <em>Page 1 of the Bose QuietComfort 45 vs Sony WH-XB910N report</em>
+</p>
+
+To make this report yourself:
+
+```bash
+# just report <product_id_1> <product_id_2> --currency <currency_code>
+just report B098FH5P3C B09CGB6VRR --currency COP
+```
+
 ## What it does
 
 You talk to the agent in plain language. It picks the right tool for each request:
@@ -81,7 +100,7 @@ SQLite, so a session can be resumed.
 | 1 | Environment, dataset download, SQLite database | ✅ Done: `just download`, `just inspect`, `just db` (~35 s, 1,426,336 products), `just validate-db` (9/9 checks) |
 | 2 | Google Sheets MCP integration | ✅ Done: OAuth sign-in, `just read-sheet` reads the demo sheet through Google's Sheets MCP server, `just test-live` passes |
 | 3 | Core tools: search, comparison, currency, web search | ✅ Done: 4 tools + shared scoring; searches < 100 ms on the full catalog; live currency (COP) and Tavily checks pass |
-| 4 | LaTeX PDF comparison report | Not started |
+| 4 | LaTeX PDF comparison report | ✅ Done: 2-page A4 report with images, shaded comparison table, prices in another currency, summary and recommendation; `just report ID1 ID2` |
 | 5 | Intelligence tools: recommendation, similar products, price, data quality | Not started |
 | 6 | LangGraph agent | Not started |
 | 7 | Testing and demonstration | Not started |
@@ -177,6 +196,7 @@ The agent only gets read-only access (`spreadsheets.readonly`) and never writes 
 | `just db [--force] [--limit N]` / `just validate-db` | Build and validate `data/amazon_products.db` (writes `data/ingestion_report.json`) | ✅ |
 | `just mcp-tools [--json] [--read]` | List the Google Sheets MCP tools; `--read` also reads the configured sheet. The first run opens a browser for Google sign-in | ✅ |
 | `just read-sheet` | Read the comparison pairs from the Google Sheet and print them | ✅ |
+| `just report ID1 ID2 [--currency COP]` | Make a comparison PDF in `reports/generated/` with the rule-based summary (the AI summary comes in Phase 6) | ✅ |
 | `just run` / `just compare-sheet` | Interactive agent / batch spreadsheet comparison | Phase 6 |
 | `just clean` | Remove caches and generated reports | ✅ |
 

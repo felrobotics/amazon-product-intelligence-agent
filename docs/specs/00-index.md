@@ -14,7 +14,7 @@ first, then the code.
 | 03 | [Google Sheets MCP integration](03-google-sheets-mcp.md)          | §3                | Phase 2 ✅    |
 | 04 | [Shared tool conventions & domain models](04-tool-conventions.md) | §4 (cross-cutting) | Phase 3 ✅   |
 | 05 | [Core tools](05-core-tools.md): search, compare, currency, web    | §4.1–4.4          | Phase 3 ✅    |
-| 06 | [PDF comparison report](06-pdf-report.md)                         | §4.9              | Phase 4       |
+| 06 | [PDF comparison report](06-pdf-report.md)                         | §4.9              | Phase 4 ✅    |
 | 07 | [Intelligence tools](07-intelligence-tools.md): recommend, similar, price, quality | §4.5–4.8 | Phase 5 |
 | 08 | [LangGraph agent](08-agent-graph.md)                              | §5, §6            | Phase 6       |
 | 09 | [Testing & acceptance](09-testing-and-acceptance.md)             | §9 Phase 7        | Phase 7       |

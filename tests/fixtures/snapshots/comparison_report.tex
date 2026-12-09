@@ -1,0 +1,159 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=1.8cm,top=1.6cm,bottom=2.0cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{textcomp}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage[table]{xcolor}
+\usepackage{colortbl}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{lastpage}
+\usepackage{needspace}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{accent}{HTML}{232F3E}
+\definecolor{highlight}{HTML}{E8F5E9}
+\definecolor{muted}{HTML}{6B7280}
+\definecolor{placeholder}{HTML}{E5E7EB}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\renewcommand{\arraystretch}{1.25}
+\setlist{nosep,leftmargin=1.2em}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\scriptsize\color{muted}Data: Amazon Products Dataset 2023 (catalog snapshot). Prices may have changed.}
+\fancyfoot[R]{\scriptsize\color{muted}Page \thepage\ of \pageref{LastPage}}
+
+\newcommand{\sectiontitle}[1]{\par\needspace{7\baselineskip}\vspace{8pt}{\large\bfseries\color{accent}#1}\par\vspace{2pt}{\color{accent}\rule{\linewidth}{0.6pt}}\par}
+\newcommand{\noimage}{\fcolorbox{placeholder}{placeholder}{\parbox[c][4.3cm][c]{0.9\linewidth}{\centering\color{muted}No image available}}}
+
+\begin{document}
+
+% 1. Header band
+\noindent\colorbox{accent}{\parbox{\dimexpr\linewidth-2\fboxsep}{\vspace{6pt}%
+  {\color{white}\LARGE\bfseries PRODUCT COMPARISON}\hfill{\color{white}\small Generated 2026-12-09 10:30}\\[2pt]
+  {\color{white}\large Amazon Product Intelligence}\vspace{6pt}}}
+
+\vspace{8pt}
+
+% 2. Side-by-side product cards
+\noindent
+\begin{minipage}[t]{0.48\textwidth}
+  {\small\bfseries\color{muted}PRODUCT 1}\par
+  \centering
+  \includegraphics[width=0.9\linewidth,height=4.5cm,keepaspectratio]{product_1.png}\par
+  \raggedright
+  \vspace{4pt}
+  {\bfseries Sony WH-1000XM5 Wireless Noise Canceling Headphones, Black}\par
+  \small
+  \begin{tabular}{@{}ll@{}}
+    Brand: & Sony {\color{muted}\footnotesize(inferred)}\\
+    Category: & Headphones \& Earbuds\\
+    Price: & \textbf{\$348.00} \;{\color{muted}$\approx$ 1,221,240 COP}\\
+    Rating: & 4.6 \ensuremath{\star} (5,000)\\
+    ASIN: & \texttt{B0HEAD0001}\\
+  \end{tabular}\par
+  \colorbox{highlight}{\footnotesize\bfseries Best seller}\par
+  \href{https://www.amazon.com/dp/B0HEAD0001}{\footnotesize\color{accent}\underline{View on Amazon}}\par
+\end{minipage}\hfill\begin{minipage}[t]{0.48\textwidth}
+  {\small\bfseries\color{muted}PRODUCT 2}\par
+  \centering
+  \noimage\par
+  \raggedright
+  \vspace{4pt}
+  {\bfseries Sonos Era 100 Smart Speaker \& 50\% off \$ deal \#1 \{fun\} \textasciitilde{} }\par
+  \small
+  \begin{tabular}{@{}ll@{}}
+    Brand: & Sonos {\color{muted}\footnotesize(inferred)}\\
+    Category: & Home Audio Speakers\\
+    Price: & \textbf{\$249.00} \;{\color{muted}$\approx$ 873,818 COP}\\
+    Rating: & 4.3 \ensuremath{\star} (640)\\
+    ASIN: & \texttt{B0SPKR0002}\\
+  \end{tabular}\par
+  \href{https://www.amazon.com/dp/B0SPKR0002}{\footnotesize\color{accent}\underline{View on Amazon}}\par
+\end{minipage}
+% 3. Comparison table
+\sectiontitle{Comparison}
+{\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\bfseries}p{2.6cm}>{\raggedright}X>{\raggedright}X>{\raggedright\arraybackslash}X@{}}
+  \toprule
+  \textbf{Attribute} & \textbf{Product 1} & \textbf{Product 2} & \textbf{Difference}\\
+  \midrule
+  Price & \$348.00 & \cellcolor{highlight}\$249.00 & \textcolor{muted}{Product 2 is \$99.00 (28.4\%) cheaper}\\
+  List price & \$399.99 & --- & \textcolor{muted}{}\\
+  Discount & \cellcolor{highlight}13.0\% & --- & \textcolor{muted}{}\\
+  Rating & \cellcolor{highlight}4.6 \ensuremath{\star} (5,000) & 4.3 \ensuremath{\star} (640) & \textcolor{muted}{Product 1 is rated 0.3 higher}\\
+  Reviews & \cellcolor{highlight}5,000 & 640 & \textcolor{muted}{Product 1 has 4,360 more reviews}\\
+  Adjusted rating & \cellcolor{highlight}4.60 \ensuremath{\star} & 4.32 \ensuremath{\star} & \textcolor{muted}{Product 1 is 0.28 higher after weighting by reviews}\\
+  Value score & 87.5 / 100 & \cellcolor{highlight}88.3 / 100 & \textcolor{muted}{Product 2 scores 0.8 points higher}\\
+  Brand & Sony & Sonos & \textcolor{muted}{}\\
+  Category & Headphones \& Earbuds & Home Audio Speakers & \textcolor{muted}{}\\
+  Best seller & \cellcolor{highlight}Yes & No & \textcolor{muted}{Only Product 1 is a best seller}\\
+  Bought last month & \cellcolor{highlight}2,000+ & 300+ & \textcolor{muted}{Product 1 sold 1,700 more last month}\\
+  \bottomrule
+\end{tabularx}\par
+{\footnotesize\color{muted}Shaded cells mark the better value for that attribute.}
+}
+
+% 4. Price comparison
+\sectiontitle{Price}
+{\small
+\begin{tabularx}{\linewidth}{@{}XXXX@{}}
+  & \textbf{Price} & \textbf{List price} & \textbf{Discount}\\
+  \textbf{Product 1} & \$348.00 & \$399.99 & 13.0\%\\
+  \textbf{Product 2} & \$249.00 & --- & ---\\
+\end{tabularx}\par
+Converted at 1 USD = 3,509.31 COP (source: test, rate of 2026-12-09); Product 1: 1,221,240 COP; Product 2: 873,818 COP.\par
+}
+
+% 5. Rating and reviews
+\sectiontitle{Rating \& reviews}
+{\small
+\begin{tabularx}{\linewidth}{@{}XXXX@{}}
+  & \textbf{Rating} & \textbf{Adjusted rating} & \textbf{Value score}\\
+  \textbf{Product 1} & 4.6 \ensuremath{\star} (5,000) & 4.60 \ensuremath{\star} & 87.5 / 100\\
+  \textbf{Product 2} & 4.3 \ensuremath{\star} (640) & 4.32 \ensuremath{\star} & 88.3 / 100\\
+\end{tabularx}\par
+{\footnotesize\color{muted}Adjusted rating weighs each rating by its number of reviews (a product with few reviews is pulled toward the category average, as if it had 50 extra average reviews). Value score: 50\% adjusted rating, 30\% price relative to the cheaper product, 20\% number of reviews.}
+}
+
+% 6. AI summary
+\sectiontitle{Summary}
+This report compares Sony WH-1000XM5 Wireless Noise Canceling Headphones, Black (Product 1) with Sonos Era 100 Smart Speaker \& 50\% off \$ deal \#1 \{fun\} \textasciitilde{} (Product 2). Product 2 is \$99.00 (28.4\%) cheaper. Product 1 is rated 0.3 higher. Value scores are 87.5 and 88.3 out of 100.\par
+\vspace{2pt}
+\noindent
+\begin{minipage}[t]{0.48\textwidth}
+  \textbf{Product 1 advantages}
+  \begin{itemize}\small
+    \item Adjusted rating: 4.60 \ensuremath{\star} vs 4.32 \ensuremath{\star}
+    \item Reviews: 5,000 vs 640
+    \item Discount: 13.0\% vs ---
+    \item Amazon best seller
+    \item Bought last month: 2,000+ vs 300+
+  \end{itemize}
+\end{minipage}\hfill\begin{minipage}[t]{0.48\textwidth}
+  \textbf{Product 2 advantages}
+  \begin{itemize}\small
+    \item Value score: 88.3 / 100 vs 87.5 / 100
+    \item Price: \$249.00 vs \$348.00
+  \end{itemize}
+\end{minipage}
+% 7. Recommendation
+\sectiontitle{Recommendation}
+\noindent\fcolorbox{accent}{highlight}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\vspace{4pt}%
+  \textbf{No clear winner: both products offer similar value.}\par
+  Both products offer similar overall value. Choose by brand, design or the features that matter most to you.\vspace{4pt}}}
+
+\vspace{6pt}
+{\footnotesize\color{muted}
+The products are in different categories; the comparison is approximate.\par
+}
+
+\end{document}

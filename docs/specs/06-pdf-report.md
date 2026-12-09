@@ -95,6 +95,21 @@ Used for **direct** (non-spreadsheet) requests, after the LLM has compared two p
 The tool runs `compare_products` itself (so the data is always fresh and consistent), then
 `generate_comparison_report`. It returns `{"pdf_path": "...", "warnings": [...]}`.
 
+## 6. Implementation notes (2026-12-09)
+
+- The models (`ComparisonNarrative`, `ReportRequest`, `ReportResult`) live in
+  `reporting/models.py`, so the tool, the graph and the renderer can import them without cycles.
+- The table and cards say **Product 1 / Product 2**, not A/B, to match the difference text that
+  `compare_products` writes ("Product 2 is $81.00 (24.6%) cheaper").
+- `fallback_narrative` (spec 08 §4) is in `reporting/narrative.py`. `just report ID1 ID2
+  [--currency COP]` uses it to build a PDF without an LLM.
+- Extra package: `needspace`, which keeps each section heading on the same page as its content.
+- `latex_escape` also maps common typography outside Latin-1 (curly quotes, dashes, `…`, `™`,
+  `★`) to LaTeX instead of dropping it. Letters from other scripts become `?`, and emoji and
+  symbols are dropped.
+- Images are also checked by their first bytes (JPEG/PNG signature), not only by content type.
+- Money in the report is rounded half up (`round_for`), never half to even.
+
 ## Acceptance criteria
 
 - **PDF-01** `latex_escape` has unit tests covering all special characters, emoji and a backslash-heavy title.

@@ -86,6 +86,11 @@ def _fmt_number(value: float | int | None, suffix: str = "", decimals: int = 0) 
     return "—" if value is None else f"{value:,.{decimals}f}{suffix}"
 
 
+def _fmt_bought(n: int) -> str:
+    """Amazon shows "2K+ bought in past month"; 0 means no figure was shown."""
+    return f"{n:,}+" if n > 0 else "—"
+
+
 def _fmt_rating(rating: float | None, reviews: int) -> str:
     return "—" if rating is None else f"{rating:.1f} ★ ({reviews:,})"
 
@@ -252,8 +257,8 @@ def build_attributes(
             "Bought last month",
             p1.bought_in_last_month,
             p2.bought_in_last_month,
-            f"{p1.bought_in_last_month:,}+",
-            f"{p2.bought_in_last_month:,}+",
+            _fmt_bought(p1.bought_in_last_month),
+            _fmt_bought(p2.bought_in_last_month),
             bought_winner,
             _difference(
                 bought_winner,
