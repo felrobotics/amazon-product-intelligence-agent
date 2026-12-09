@@ -1,0 +1,155 @@
+# Amazon Product Intelligence Agent
+
+An AI agent built with **LangGraph** that answers questions about a local SQLite catalog of
+~1.4M Amazon products. It searches, compares, recommends, analyses prices and checks data
+quality. It reads product pairs from a **Google Sheet** (through MCP) and generates one **LaTeX
+PDF** comparison report per pair.
+
+- Project overview: [`docs/project-draft.md`](docs/project-draft.md)
+- Buildable specs: [`docs/specs/`](docs/specs/00-index.md) (when the two differ, the specs win)
+
+## What it does
+
+You talk to the agent in plain language. It picks the right tool for each request:
+
+| Tool | Example request |
+| ---- | --------------- |
+| Product Search | "Find wireless headphones under $100 with at least 4.5 stars" |
+| Product Comparison | "Compare B0ABC123 and B0DEF456. Which one is better value?" |
+| Currency Converter | "How much does this laptop cost in Colombian pesos?" |
+| Web Search | "Find the latest specifications for this laptop" |
+| Product Recommendation | "Recommend five headphones under $150" |
+| Similar Product Finder | "Find cheaper alternatives to this Logitech keyboard" |
+| Price Intelligence | "What is the median price of wireless headphones by brand?" |
+| Data Quality Checker | "How many products have missing prices?" |
+| LaTeX PDF Generator | "Make a PDF report comparing these two products" |
+
+### Spreadsheet comparison workflow
+
+The main workflow uses a Google Sheet named **Amazon Product Comparisons**. Its
+**Comparisons** worksheet has two columns:
+
+| product_id_1 | product_id_2 |
+| ------------ | ------------ |
+| B0ABC123     | B0DEF456     |
+| B0GHI789     | B0JKL012     |
+
+Ask *"Compare the products in the Google Sheet"* (optionally *"…in COP"*). For each row, the agent then:
+
+```text
+Google Sheets (MCP) ─> read pairs ─> for each row:
+    fetch both products (SQLite) ─> compare ─> optional currency conversion
+    ─> LLM summary & recommendation ─> LaTeX ─> comparison_<id1>_<id2>.pdf
+```
+
+Each row is processed on its own. A bad or unknown product ID only fails that row, and the
+final answer lists every row with its PDF path or the reason it failed.
+
+Each PDF shows the two products side by side (image, name, brand, price, rating), a comparison
+table with the better value highlighted, price and review analysis, and an AI-written summary
+and recommendation.
+
+## How it works
+
+The agent is a **LangGraph** state graph with two kinds of path:
+
+- **LLM-selected tools:** for normal questions, the chat model decides which tools to call
+  (a ReAct loop) and answers from their results. It never invents prices or ratings.
+- **Application-controlled steps:** once the spreadsheet pairs are loaded, the graph itself
+  loops over every row and makes sure each one produces its own PDF. This saves LLM calls and
+  makes batch runs predictable.
+
+Tools are typed with **Pydantic** schemas. Google Sheets access goes through Google's
+**Model Context Protocol (MCP)** server with OAuth 2.0 (read-only). Conversations are saved in
+SQLite, so a session can be resumed.
+
+## Tech stack
+
+| Area | Technology |
+| ---- | ---------- |
+| Language & tooling | Python 3.13, uv, just, ruff, pytest |
+| Agent | LangGraph, LangChain chat models (provider set in `.env`) |
+| Data | SQLite 3 (with FTS5 full-text search), Pandas |
+| Similarity | scikit-learn (TF-IDF + cosine similarity) |
+| External services | Google Sheets MCP, Tavily web search, ExchangeRate-API |
+| Reports | LaTeX (`latexmk` + `pdflatex`/`lualatex`), Jinja2 templates |
+
+## Status
+
+| Phase | Scope | State |
+| ----- | ----- | ----- |
+| 1 | Environment, dataset download, SQLite database | In progress: environment ✅, `just download` ✅, database next |
+| 2 | Google Sheets MCP integration | Not started |
+| 3 | Core tools: search, comparison, currency, web search | Not started |
+| 4 | LaTeX PDF comparison report | Not started |
+| 5 | Intelligence tools: recommendation, similar products, price, data quality | Not started |
+| 6 | LangGraph agent | Not started |
+| 7 | Testing and demonstration | Not started |
+
+## Prerequisites
+
+| Tool | Notes |
+| ---- | ----- |
+| [uv](https://docs.astral.sh/uv/) | Manages Python 3.13, `.venv/` and dependencies |
+| [just](https://just.systems/) | Task runner: `uv tool install rust-just` |
+| LaTeX | `latexmk` + `pdflatex` (or `lualatex`), for the PDF reports (Phase 4) |
+| Kaggle account | API token for the dataset download |
+
+## Quick start
+
+```bash
+just setup                  # install Python 3.13 and sync .venv from uv.lock
+cp .env.example .env        # then fill in the keys you need (see below)
+just download               # Kaggle dataset -> data/raw/ (about 99 MB zipped, 359 MB unzipped)
+```
+
+Run `just` with no arguments to list every recipe.
+
+## Configuration (`.env`)
+
+`.env` is gitignored. `.env.example` lists every variable with its default. The main ones:
+
+| Variable | Used for |
+| -------- | -------- |
+| `KAGGLE_API_TOKEN` | `just download`. Create it at kaggle.com → Settings → API → Create New Token. `KAGGLE_USERNAME` + `KAGGLE_KEY`, or `~/.kaggle/kaggle.json`, also work. |
+| `LLM_MODEL` + provider key | Chat model, e.g. `anthropic:claude-sonnet-5-5` with `ANTHROPIC_API_KEY` |
+| `TAVILY_API_KEY` | Web search tool |
+| `EXCHANGE_RATE_API_KEY` | Optional; currency conversion works without it |
+| `GOOGLE_SHEETS_SPREADSHEET_ID`, `GOOGLE_OAUTH_CLIENT_SECRETS_PATH` | Google Sheets MCP input |
+
+## Commands
+
+| Recipe | Purpose | Available |
+| ------ | ------- | --------- |
+| `just setup` | Install Python 3.13 and sync `.venv` | ✅ |
+| `just download [--force]` | Download the Kaggle dataset into `data/raw/`; skipped if already present | ✅ |
+| `just test` / `just lint` / `just fmt` | Tests (pytest), lint and format (ruff) | ✅ |
+| `just inspect` | Profile the raw CSVs | Phase 1 |
+| `just db [--force]` / `just validate-db` | Build and validate `data/amazon_products.db` | Phase 1 |
+| `just mcp-tools` | List the Google Sheets MCP tools | Phase 2 |
+| `just run` / `just compare-sheet` | Interactive agent / batch spreadsheet comparison | Phase 6 |
+| `just clean` | Remove caches and generated reports | ✅ |
+
+## Dataset
+
+[Amazon Products Dataset 2023 – 1.4M Products](https://www.kaggle.com/datasets/asaniczka/amazon-products-dataset-2023-1-4m-products)
+(licence ODC-By). It is a catalog snapshot with these columns:
+`asin, title, imgUrl, productURL, stars, reviews, price, listPrice, category_id, isBestSeller, boughtInLastMonth`,
+plus a categories file (`id, category_name`). There is no brand or description column, so the
+brand is inferred from the product title (spec 02).
+
+## Project layout
+
+```text
+src/product_intel/   Python package: config, ingestion, tools, reporting, graph, prompts
+scripts/             Thin command-line scripts used by the justfile
+reports/             LaTeX templates and generated PDFs
+tests/               pytest suite
+docs/                Project draft and specs
+data/                Raw CSVs and SQLite databases (gitignored)
+```
+
+## Known issue
+
+Kaggle CLI 2.2.5 does not declare its `six` dependency, so the project runs it as
+`uvx --with six kaggle`. `just download` already does this.

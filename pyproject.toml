@@ -1,0 +1,56 @@
+[project]
+name = "product-intel"
+version = "0.1.0"
+description = "Amazon Product Intelligence Agent: LangGraph + MCP + SQLite + Google Sheets + LaTeX"
+readme = "README.md"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "google-auth>=2.63.4",
+    "google-auth-oauthlib>=1.5.0",
+    "httpx>=0.29.0",
+    "jinja2>=3.1.6",
+    "langchain>=1.5.3",
+    "langchain-anthropic>=1.9.0",
+    "langchain-core>=1.9.2",
+    "langchain-mcp-adapters>=0.3.2",
+    "langchain-openai>=1.8.8",
+    "langchain-tavily>=0.2.18",
+    "langgraph>=1.3.0",
+    "langgraph-checkpoint-sqlite>=3.1.3",
+    "pandas>=3.1.2",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
+    "python-dotenv>=1.2.4",
+    "scikit-learn>=1.9.1",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/product_intel"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+markers = [
+  "latex: needs a local LaTeX installation",
+  "network: calls a real external service (opt-in)",
+]
+addopts = "-m 'not network'"
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "respx>=0.23.1",
+    "ruff>=0.17.6",
+]

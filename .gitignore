@@ -1,0 +1,24 @@
+# Data (whole folder: CSVs, databases, reports JSON)
+data/
+
+# Secrets
+.env
+.secrets/
+
+# Python / tooling
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Generated reports
+reports/generated/*
+!reports/generated/.gitkeep
+
+# LaTeX build leftovers
+*.aux
+*.log
+*.fls
+*.fdb_latexmk
+*.out
