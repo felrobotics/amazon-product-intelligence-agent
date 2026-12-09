@@ -17,7 +17,7 @@ first, then the code.
 | 06 | [PDF comparison report](06-pdf-report.md)                         | §4.9              | Phase 4 ✅    |
 | 07 | [Intelligence tools](07-intelligence-tools.md): recommend, similar, price, quality | §4.5–4.8 | Phase 5 ✅ |
 | 08 | [LangGraph agent](08-agent-graph.md)                              | §5, §6            | Phase 6 ✅    |
-| 09 | [Testing & acceptance](09-testing-and-acceptance.md)             | §9 Phase 7        | Phase 7       |
+| 09 | [Testing & acceptance](09-testing-and-acceptance.md)             | §9 Phase 7        | Phase 7 ✅    |
 
 Build in spec order. Each spec ends with a numbered list of acceptance criteria (for example
 `DB-03`). A phase is done when all of its criteria pass.

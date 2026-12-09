@@ -217,3 +217,8 @@ Do not share a connection across threads.
 - **DB-04** The cleaning functions have unit tests for every rule in §4, including the brand heuristic (at least 10 example titles).
 - **DB-05** An interrupted build never leaves a half-written `amazon_products.db` (the temp file plus atomic replace guarantee this).
 - **DB-06** A connection from `db.connect()` rejects `INSERT`, `UPDATE` and `DELETE`.
+
+## Results on the full dataset (2026-12-09)
+
+- **DB-02** `just db` built 1,426,336 products and 248 categories in 34.8 s (`data/ingestion_report.json`). One product was dropped (its title is the literal `NULL`). `just db` again without `--force` refuses to overwrite.
+- **DB-03** `just validate-db`: 9/9 checks passed (integrity, foreign keys, row counts, FTS sync, indexes, price sanity, rating sanity, ID format, smoke query).

@@ -17,17 +17,19 @@ FIXTURES = Path(__file__).parents[1] / "fixtures"
 
 def test_ingestion_report_counts(fixture_build):
     r = fixture_build.report
-    assert r["source_files"]["products"]["rows"] == 19
-    assert r["source_files"]["categories"]["rows"] == 8
-    assert r["categories"] == {"inserted": 6, "dropped": {"empty_name": 1, "duplicate_id": 1}}
-    assert r["products"]["inserted"] == 15
+    assert r["source_files"]["products"]["rows"] == 59
+    assert r["source_files"]["categories"]["rows"] == 11
+    assert r["categories"] == {"inserted": 9, "dropped": {"empty_name": 1, "duplicate_id": 1}}
+    assert r["products"]["inserted"] == 55
     assert r["products"]["dropped"] == {"invalid_id": 1, "missing_title": 2, "duplicate_id": 1}
     nulled = r["products"]["nulled"]
     assert nulled["price_unknown"] == 2
-    assert nulled["original_price_unknown"] == 8
+    assert nulled["original_price_unknown"] == 23
     assert nulled["rating_unknown"] == 1
     assert nulled["rating_invalid"] == 1
     assert nulled["orphan_category"] == 1
+    # first-word heuristic: "Mr. Coffee", "The North Face", "Under Armour", generic titles
+    assert nulled["brand_unknown"] == 7
     assert r["duplicate_ids_sample"] == ["B0HEAD0001"]
 
 

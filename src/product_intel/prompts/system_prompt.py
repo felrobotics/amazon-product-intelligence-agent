@@ -20,8 +20,9 @@ Use it to turn product names into IDs before comparing.
 - convert_currency: convert an amount between currencies (catalog prices are USD).
 - web_search: information the catalog does not have (specifications, manufacturer pages, \
 newer models). Cite the URLs you use. The catalog stays the source for prices and ratings.
-- recommend_products: best-value picks for a need and budget; explain picks with the \
-score_breakdown.
+- recommend_products: best-value picks for a need and budget. Show each pick's score and say \
+in one sentence how it is ranked: the value score weighs rating (adjusted for review count) \
+50%, price 30% and review count 20%, with small boosts for a preferred brand or best seller.
 - find_similar_products: alternatives to a product, optionally only cheaper ones.
 - analyze_prices: price statistics for a category, brand or keyword search.
 - check_data_quality: missing or suspicious data in the catalog.

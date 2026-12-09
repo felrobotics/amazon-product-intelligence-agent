@@ -185,7 +185,8 @@ def test_group_by_brand_leaves_out_unknown_brands(conn):
 
 def test_group_by_category_min_size_top_n_and_selected_stats(conn):
     r = prices(conn, group_by="category", min_group_size=2, top_n=2, statistics=["count", "median"])
-    assert [g.group for g in r.groups] == ["Headphones & Earbuds", "Car Audio Speakers"]
+    # the two 14-product categories; equal counts are ordered by name
+    assert [g.group for g in r.groups] == ["Backpacks", "Laptops"]
     assert r.groups[0].mean is None and r.groups[0].median is not None
 
 
@@ -207,7 +208,7 @@ def test_query_filter(conn):
         ("duplicate_ids", 1, "B0HEAD0001"),
         ("missing_category", 1, "B0ORPHAN01"),
         ("price_above_list", 1, "B0TRUCK001"),
-        ("missing_brand", 2, "B0KEYB0002"),
+        ("missing_brand", 7, "B0COFF0005"),  # "Mr. Coffee": the first word is a stopword
         ("missing_image", 1, "B0SPKR0003"),
     ],
 )
@@ -224,7 +225,7 @@ def test_summary_has_every_check_and_no_examples(conn):
     assert len(r.checks) == 9 and r.source == "both"
     assert all(c.examples == [] for c in r.checks)
     missing_price = next(c for c in r.checks if c.check_type == "missing_price")
-    assert (missing_price.total, missing_price.pct) == (15, 13.33)
+    assert (missing_price.total, missing_price.pct) == (55, 3.64)
 
 
 def test_category_filter(conn):
@@ -246,3 +247,38 @@ def test_missing_report_gives_a_note_not_an_error(fixture_db, tmp_path):
 def test_report_is_written_next_to_the_fixture_db(fixture_db):
     report = json.loads((fixture_db.parent / "ingestion_report.json").read_text())
     assert report["products"]["dropped"]["duplicate_id"] == 1
+
+
+# --- a realistic category (spec 09 demo scenarios 8-10, offline) ---
+
+
+def test_recommend_laptops_under_a_budget(conn):
+    r = recommend(conn, category="laptops", max_price=800, limit=5)
+    assert r.candidates_considered == 10  # 14 laptops, 4 above $800
+    assert [x.rank for x in r.recommendations] == [1, 2, 3, 4, 5]
+    assert all(x.product.price.amount <= 800 for x in r.recommendations)
+    scores = [x.score for x in r.recommendations]
+    assert scores == sorted(scores, reverse=True)
+    # Acer Aspire 5: cheap, with 8.2k reviews
+    assert r.recommendations[0].product.product_id == "B0LAPT0009"
+
+
+def test_similar_laptops_are_the_same_kind_of_machine(conn):
+    ids = [x.product.product_id for x in similar(conn, product_id="B0LAPT0003").similar]
+    assert ids[:3] == ["B0LAPT0001", "B0LAPT0005", "B0LAPT0009"]  # other 15.6" FHD laptops
+
+
+def test_cheaper_coffee_makers(conn):
+    r = similar(conn, product_id="B0COFF0001", cheaper_only=True)
+    assert r.similar[0].product.product_id == "B0COFF0002"  # Keurig K-Mini
+    assert all(x.product.price.amount < 89.99 for x in r.similar)
+
+
+def test_laptop_median_price_by_brand(conn):
+    r = prices(conn, category="laptops", group_by="brand", min_group_size=2)
+    medians = {g.group: g.median for g in r.groups}
+    assert medians == {
+        "ASUS": 824.99, "Acer": 564.99, "Apple": 1099.0,
+        "Dell": 874.5, "HP": 414.99, "Lenovo": 664.0,
+    }  # fmt: skip
+    assert r.excluded_unknown_brand == 0

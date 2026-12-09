@@ -145,7 +145,7 @@ SQLite, so a session can be resumed.
 | 4 | LaTeX PDF comparison report | ✅ Done: 2-page A4 report with images, shaded comparison table, prices in another currency, summary and recommendation; `just report ID1 ID2` |
 | 5 | Intelligence tools: recommendation, similar products, price, data quality | ✅ Done: transparent recommendation scores, TF-IDF similar products (0.3 s cold, 5 ms cached), price statistics by category or brand, 9 data-quality checks |
 | 6 | LangGraph agent | ✅ Done: GPT-6.2 Sol picks among 10 tools; the sheet batch runs every row itself (one model call) with AI-written PDF summaries; conversations persist |
-| 7 | Testing and demonstration | Not started |
+| 7 | Testing and demonstration | ✅ Done: 325 offline tests; every acceptance criterion of specs 01–08 mapped to its evidence in [docs/acceptance.md](docs/acceptance.md); 11 demo scenarios recorded with the real model in [docs/demo/](docs/demo/README.md) (11/11 pass) |
 
 ## Prerequisites
 
@@ -246,7 +246,8 @@ The agent only gets read-only access (`spreadsheets.readonly`) and never writes 
 | `just setup` | Install Python 3.13 and sync `.venv` | ✅ |
 | `just download [--force]` | Download the Kaggle dataset into `data/raw/`; skipped if already present | ✅ |
 | `just test` / `just lint` / `just fmt` | Tests (pytest), lint and format (ruff) | ✅ |
-| `just test-live` | Live tests against real services (Google Sheets); not part of `just test` | ✅ |
+| `just test-live` | Live tests against the real services and the full database; not part of `just test` | ✅ |
+| `just demo [--only 8 9]` | Run the demo scenarios with the real model and record them in `docs/demo/` | ✅ |
 | `just inspect` | Profile the raw CSVs into `data/dataset_profile.json` | ✅ |
 | `just db [--force] [--limit N]` / `just validate-db` | Build and validate `data/amazon_products.db` (writes `data/ingestion_report.json`) | ✅ |
 | `just mcp-tools [--json] [--read]` | List the Google Sheets MCP tools; `--read` also reads the configured sheet. The first run opens a browser for Google sign-in | ✅ |
@@ -272,7 +273,7 @@ src/product_intel/   Python package: config, ingestion, tools, reporting, graph,
 scripts/             Thin command-line scripts used by the justfile
 reports/             LaTeX templates and generated PDFs
 tests/               pytest suite
-docs/                Project draft and specs
+docs/                Project draft, specs, acceptance matrix, demo transcripts
 data/                Raw CSVs and SQLite databases (gitignored)
 .secrets/            Google OAuth client secret and token (gitignored)
 ```

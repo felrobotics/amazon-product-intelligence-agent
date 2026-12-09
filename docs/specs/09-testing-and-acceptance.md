@@ -72,3 +72,41 @@ Run them against the full database with a real model. Record the transcripts in
 - `just lint` is clean. `just test` is green.
 - Demo scenarios 1–11 are recorded.
 - `README.md` covers setup (`just setup`, `just download`, `just db`, Google OAuth), configuration, the tool list, and an example PDF screenshot.
+
+## 7. Implementation notes (2026-12-09)
+
+- **Acceptance matrix.** [`docs/acceptance.md`](../acceptance.md) maps all 45 criteria of specs
+  01–08 to their evidence. `tests/test_acceptance_matrix.py` fails if a spec gains a criterion
+  that the matrix does not list, or if the matrix names a test that does not exist. GS-01 is
+  the only criterion checked only by hand; DB-02 and DB-03 add the full-dataset results recorded
+  in spec 02.
+- **Fixture data.** `tests/fixtures/amazon_products.csv` has 59 rows: the 19 edge-case rows
+  required by §2, plus 40 clean rows in three realistic categories (Laptops, Coffee Makers,
+  Backpacks) for recommendations, brand statistics and similarity. Three of the new titles start
+  with a stopword ("Mr. Coffee", "The North Face", "Under Armour"), so they get no brand, which
+  is a known limit of the first-word heuristic.
+- **Settings isolation.** Instead of a `settings` fixture, an autouse fixture in
+  `tests/conftest.py` removes every project variable (`GOOGLE_`, `TAVILY_`, `EXCHANGE_RATE_`,
+  `DATABASE_PATH`, `LLM_`) for offline tests, because `just` exports `.env` into the test
+  process. Tests that need a database or reports folder pass a `tmp_path` explicitly.
+- **Sheet values.** The raw sheet rows live inline in each test module instead of a shared
+  `sheet_values.json`.
+- **Speed checks.** CT-02 and IT-04 need the full database, so they run with the live tests
+  (`just test-live`).
+- **Demo.** `just demo` (`scripts/run_demo.py`) runs scenarios 1–11 with the real model and
+  writes one transcript per scenario plus an index to [`docs/demo/`](../demo/README.md). Each
+  scenario has a check that its expected behaviour happened. Notes:
+  - Scenarios 2–4 share one conversation, so scenario 3 tests the memory.
+  - Scenario 6 checks the PDF from scenario 5 with poppler (`pdfinfo`, `pdftotext`) and saves
+    an image of its first page.
+  - Scenario 7 gives the sheet rows locally (`StaticPairSource`), so the real sheet keeps only
+    valid rows.
+  - "Under $100" may reach the tools as `max_price=99.99`; the checks accept both readings.
+- **Demo findings.**
+  - The real catalog has no "Laptops" category. Laptops are in "Traditional Laptop Computers"
+    and "Computers & Tablets", where most products have no reviews. The agent recovers from the
+    `NOT_FOUND` hint on its own.
+  - Scenario 8 first failed its "explains the scoring" check. The system prompt now asks the
+    model to show each pick's score and to state the ranking rule in one sentence.
+- **Result.** 325 offline tests pass, `just lint` is clean, and the 11 demo scenarios pass
+  (2026-12-09, `openai:gpt-6.2-sol`).

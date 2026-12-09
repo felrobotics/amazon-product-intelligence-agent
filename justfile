@@ -51,6 +51,10 @@ ask QUESTION:
 compare-sheet *ARGS:
     uv run python main.py sheet {{ARGS}}
 
+# Record the spec 09 demo scenarios in docs/demo/ (real model, full DB): just demo --only 8 9
+demo *ARGS:
+    uv run python scripts/run_demo.py {{ARGS}}
+
 # Run the offline tests (extra pytest options pass through, e.g. just test -k pairs)
 test *ARGS:
     uv run pytest {{ARGS}}
