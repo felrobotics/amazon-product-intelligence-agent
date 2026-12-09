@@ -79,7 +79,7 @@ SQLite, so a session can be resumed.
 | Phase | Scope | State |
 | ----- | ----- | ----- |
 | 1 | Environment, dataset download, SQLite database | ✅ Done: `just download`, `just inspect`, `just db` (~35 s, 1,426,336 products), `just validate-db` (9/9 checks) |
-| 2 | Google Sheets MCP integration | Not started |
+| 2 | Google Sheets MCP integration | ✅ Done: OAuth sign-in, `just read-sheet` reads the demo sheet through Google's Sheets MCP server, `just test-live` passes |
 | 3 | Core tools: search, comparison, currency, web search | Not started |
 | 4 | LaTeX PDF comparison report | Not started |
 | 5 | Intelligence tools: recommendation, similar products, price, data quality | Not started |
@@ -136,6 +136,35 @@ Run `just` with no arguments to list every recipe.
 | `EXCHANGE_RATE_API_KEY` | Optional; currency conversion works without it |
 | `GOOGLE_SHEETS_SPREADSHEET_ID`, `GOOGLE_OAUTH_CLIENT_SECRETS_PATH` | Google Sheets MCP input |
 
+### Google Sheets setup (one time)
+
+1. In Google Cloud Console, create or pick a project and enable the **Google Sheets API**
+   (and the Google Sheets MCP API if it is listed).
+2. Configure the OAuth consent screen and add yourself as a test user.
+3. Create an OAuth client ID of type **Desktop app** and download the JSON to
+   `.secrets/google_client_secret.json` (gitignored).
+4. Create the sheet (worksheet `Comparisons`, header `product_id_1 | product_id_2` in row 1) and
+   put its ID (the long part of its URL) in `GOOGLE_SHEETS_SPREADSHEET_ID` in `.env`.
+5. Run `just read-sheet`. It opens the browser once for consent, saves the token to
+   `.secrets/google_token.json` (mode 600), lists the server tools and prints the pairs it read.
+
+The agent only gets read-only access (`spreadsheets.readonly`) and never writes to the sheet.
+
+#### The `.secrets/` folder
+
+`.secrets/` sits in the project root, next to `.env`. It holds the Google credentials and is
+**gitignored**, so nothing in it is ever committed. Create it once with
+`mkdir -p .secrets && chmod 700 .secrets`.
+
+| File | What it is | Who creates it |
+| ---- | ---------- | -------------- |
+| `.secrets/google_client_secret.json` | The OAuth client ID of your Google Cloud project (type *Desktop app*). It identifies the app, not your account. | You: download it from Google Cloud Console (step 3) |
+| `.secrets/google_token.json` | Your access and refresh token after you sign in. It gives read-only access to your sheets. Mode `600`. | The app, on the first `just mcp-tools` run (step 5) |
+
+- Never share either file. If one leaks, delete the OAuth client in Google Cloud and create a new one.
+- Delete `google_token.json` to sign in again (for example, with a different Google account).
+- To keep the files elsewhere, set `GOOGLE_OAUTH_CLIENT_SECRETS_PATH` and `GOOGLE_OAUTH_TOKEN_PATH` in `.env`.
+
 ## Commands
 
 | Recipe | Purpose | Available |
@@ -143,9 +172,11 @@ Run `just` with no arguments to list every recipe.
 | `just setup` | Install Python 3.13 and sync `.venv` | ✅ |
 | `just download [--force]` | Download the Kaggle dataset into `data/raw/`; skipped if already present | ✅ |
 | `just test` / `just lint` / `just fmt` | Tests (pytest), lint and format (ruff) | ✅ |
+| `just test-live` | Live tests against real services (Google Sheets); not part of `just test` | ✅ |
 | `just inspect` | Profile the raw CSVs into `data/dataset_profile.json` | ✅ |
 | `just db [--force] [--limit N]` / `just validate-db` | Build and validate `data/amazon_products.db` (writes `data/ingestion_report.json`) | ✅ |
-| `just mcp-tools` | List the Google Sheets MCP tools | Phase 2 |
+| `just mcp-tools [--json] [--read]` | List the Google Sheets MCP tools; `--read` also reads the configured sheet. The first run opens a browser for Google sign-in | ✅ |
+| `just read-sheet` | Read the comparison pairs from the Google Sheet and print them | ✅ |
 | `just run` / `just compare-sheet` | Interactive agent / batch spreadsheet comparison | Phase 6 |
 | `just clean` | Remove caches and generated reports | ✅ |
 
@@ -167,6 +198,7 @@ reports/             LaTeX templates and generated PDFs
 tests/               pytest suite
 docs/                Project draft and specs
 data/                Raw CSVs and SQLite databases (gitignored)
+.secrets/            Google OAuth client secret and token (gitignored)
 ```
 
 ## Known issue

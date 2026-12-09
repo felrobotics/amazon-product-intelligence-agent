@@ -146,4 +146,39 @@ Tool description (shown to the LLM):
 
 ## Appendix A — Discovered MCP tools
 
-_To be filled in Phase 2 from `just mcp-tools` output._
+Recorded 2026-12-09 from `tools/list` on `https://sheetsmcp.googleapis.com/mcp/v1`. Listing the
+tools works without a token. Calling them needs the OAuth bearer token.
+
+| Tool | Arguments (required in **bold**) | Read-only |
+| ---- | -------------------------------- | --------- |
+| `get_values` | **`spreadsheetId`**, **`range`** | yes |
+| `get_spreadsheet` | **`spreadsheetId`**, `ranges`, `includeGridData`, `commentsIncluded`, `fields` | yes |
+| `update_spreadsheet` | **`spreadsheetId`**, **`requests`**, `writeControl` | no |
+| `update_values` | **`spreadsheetId`**, **`range`**, **`values`** | no |
+| `update_formulas` | **`spreadsheetId`**, **`range`**, **`formulas`** | no |
+| `insert_dimension` | **`spreadsheetId`**, **`sheetId`**, **`dimension`**, **`startIndex`**, **`endIndex`**, `inheritFromBefore` | no |
+| `copy_sheet_to_another_spreadsheet` | **`spreadsheetId`**, **`sheetId`**, **`destinationSpreadsheetId`** | no |
+| `batch_clear_values` | **`spreadsheetId`**, **`ranges`** | no |
+| `append_values` | **`spreadsheetId`**, **`range`**, **`values`** | no |
+
+**Read tool:** `get_values`, which wraps REST `spreadsheets.values.get`. `resolve_read_tool` picks
+it automatically, so `GOOGLE_SHEETS_MCP_READ_TOOL` can stay empty.
+
+**Output:** a `ValueRange` (declared `outputSchema`) delivered as MCP `structuredContent`:
+`{"range": "'Comparisons'!A1:B1000", "values": [["product_id_1", "product_id_2"], [...]]}`.
+Trailing empty rows and columns are left out, and an empty range has no `values` key at all.
+`normalise_values` handles both cases.
+
+**Errors seen on the first real run (2026-12-09):**
+- HTTP 403 on every call when the *Sheets MCP API* (`sheetsmcp.googleapis.com`) is not enabled in
+  the OAuth client's GCP project. This is separate from the Google Sheets API. The reason is only
+  in the response body; the client reports it with a link to enable the API.
+- `Unable to parse range: 'Comparisons'!A1:B` when the tab does not exist. It is reported as
+  `SHEET_FORMAT` with the existing tab names, read through `get_spreadsheet`. That tool wraps the
+  `Spreadsheet` object in `structuredContent.content`, unlike `get_values`.
+
+The write tools are never exposed to the LLM. The OAuth scope is read-only, so they would fail
+anyway.
+
+Q-02 answered: a user token from the installed-app flow (*Desktop app* client,
+`spreadsheets.readonly`) is accepted. GS-01 and GS-03 passed on 2026-12-09.

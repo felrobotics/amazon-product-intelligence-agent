@@ -11,7 +11,7 @@ first, then the code.
 | -- | ---------------------------------------------------------------- | ----------------- | ------------- |
 | 01 | [Environment & project setup](01-environment-and-setup.md)        | §7, §7.1, §8      | Phase 1 ✅    |
 | 02 | [Dataset & SQLite database](02-data-and-database.md)             | §2                | Phase 1 ✅    |
-| 03 | [Google Sheets MCP integration](03-google-sheets-mcp.md)          | §3                | Phase 2       |
+| 03 | [Google Sheets MCP integration](03-google-sheets-mcp.md)          | §3                | Phase 2 ✅    |
 | 04 | [Shared tool conventions & domain models](04-tool-conventions.md) | §4 (cross-cutting) | Phase 3      |
 | 05 | [Core tools](05-core-tools.md): search, compare, currency, web    | §4.1–4.4          | Phase 3       |
 | 06 | [PDF comparison report](06-pdf-report.md)                         | §4.9              | Phase 4       |
@@ -57,8 +57,8 @@ These fill gaps or correct assumptions in the draft. Each is explained in the sp
 
 | ID   | Question | Phase | Default if unanswered |
 | ---- | -------- | ----- | --------------------- |
-| Q-01 | Exact tool names and argument shapes of the Google Sheets MCP server. Discover them with `just mcp-tools` (spec 03). | 2 | Wrapper maps them through config (spec 03 §5). |
-| Q-02 | Does the Google MCP endpoint accept a user OAuth token from an installed-app flow, or only a Workspace or service-account identity? | 2 | Installed-app OAuth flow (spec 03 §4). |
+| Q-01 | ~~Exact tool names and argument shapes of the Google Sheets MCP server.~~ **Answered 2026-12-09**: `get_values(spreadsheetId, range)` returns a `ValueRange` `{range, values}`. See spec 03 Appendix A. | 2 | — |
+| Q-02 | ~~Does the Google MCP endpoint accept a user OAuth token from an installed-app flow?~~ **Answered 2026-12-09: yes**, with a *Desktop app* OAuth client, the `spreadsheets.readonly` scope, and the Sheets MCP API enabled in the client's project. | 2 | — |
 | Q-03 | Default target currency for spreadsheet runs. | 6 | None: prices stay in USD unless the user asks for a currency. |
 | Q-04 | Which chat model is used by default. | 6 | `anthropic:claude-sonnet-5-5`. |
 

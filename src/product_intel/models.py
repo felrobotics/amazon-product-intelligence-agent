@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import AfterValidator, BaseModel, Field
 
@@ -61,3 +61,25 @@ def discount_pct(price: float | None, original: float | None) -> float | None:
     if price is None or original is None or original <= price:
         return None
     return round((original - price) / original * 100, 1)
+
+
+# --- Google Sheets comparison pairs (spec 03 §3) ---
+
+
+class ComparisonPair(BaseModel):
+    row_number: int  # sheet row, 1-based; the first data row is 2
+    product_id_1: str  # normalised: stripped, uppercased
+    product_id_2: str
+
+
+class InvalidRow(BaseModel):
+    row_number: int
+    raw_values: list[str]
+    reason: Literal["missing_id", "invalid_id_format", "same_product"]
+
+
+class ComparisonPairsResult(BaseModel):
+    spreadsheet_id: str
+    worksheet: str
+    pairs: list[ComparisonPair]
+    invalid_rows: list[InvalidRow]

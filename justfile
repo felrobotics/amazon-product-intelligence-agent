@@ -27,9 +27,13 @@ db *ARGS:
 validate-db:
     uv run python scripts/validate_database.py
 
-# List the Google Sheets MCP tools
-mcp-tools:
-    uv run python scripts/list_mcp_tools.py
+# List the Google Sheets MCP tools; first run opens Google sign-in (options: --verbose, --json, --read)
+mcp-tools *ARGS:
+    uv run python scripts/list_mcp_tools.py {{ARGS}}
+
+# Read the comparison pairs from the Google Sheet and print them
+read-sheet:
+    uv run python scripts/list_mcp_tools.py --read
 
 # Interactive agent
 run:
@@ -39,9 +43,13 @@ run:
 compare-sheet *ARGS:
     uv run python main.py sheet {{ARGS}}
 
-# Run the test suite
+# Run the offline tests (extra pytest options pass through, e.g. just test -k pairs)
 test *ARGS:
     uv run pytest {{ARGS}}
+
+# Run only the live tests against real services (Google Sheets, ...)
+test-live:
+    uv run pytest -m network -v
 
 # Lint and check formatting
 lint:
