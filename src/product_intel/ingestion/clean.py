@@ -43,7 +43,7 @@ BRAND_STOPWORDS = frozenset(
     gift gifts glitter glow purple orange brown golden heart love lcd hdmi wifi ac uv rfid tv
     game games gaming home modern organic pure official personalized unique luxury elegant
     inspirational educational industrial standard ipad iphone ps5 galaxy android switch usa us
-    u.s.
+    u.s. expandable hardside softside
     """.split()  # noqa: SIM905 (one readable block, not a 300-item list)
 )
 

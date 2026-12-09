@@ -80,7 +80,7 @@ SQLite, so a session can be resumed.
 | ----- | ----- | ----- |
 | 1 | Environment, dataset download, SQLite database | ✅ Done: `just download`, `just inspect`, `just db` (~35 s, 1,426,336 products), `just validate-db` (9/9 checks) |
 | 2 | Google Sheets MCP integration | ✅ Done: OAuth sign-in, `just read-sheet` reads the demo sheet through Google's Sheets MCP server, `just test-live` passes |
-| 3 | Core tools: search, comparison, currency, web search | Not started |
+| 3 | Core tools: search, comparison, currency, web search | ✅ Done: 4 tools + shared scoring; searches < 100 ms on the full catalog; live currency (COP) and Tavily checks pass |
 | 4 | LaTeX PDF comparison report | Not started |
 | 5 | Intelligence tools: recommendation, similar products, price, data quality | Not started |
 | 6 | LangGraph agent | Not started |

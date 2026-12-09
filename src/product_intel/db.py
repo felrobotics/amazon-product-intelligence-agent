@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import difflib
 import re
 import sqlite3
 from pathlib import Path
@@ -75,4 +76,48 @@ def row_to_product(row: sqlite3.Row) -> Product:
         bought_in_last_month=row["bought_in_last_month"],
         url=row["product_url"],
         image_url=row["product_image_url"],
+    )
+
+
+def _like_escape(text: str) -> str:
+    return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
+def resolve_category(conn: sqlite3.Connection, name: str) -> Category:
+    """Category by name (spec 04 §2): exact (any case), else the single partial match."""
+    wanted = " ".join(name.split())
+    if not wanted:
+        raise ToolError(ErrorCode.INVALID_INPUT, "The category name is empty.")
+    row = conn.execute(
+        "SELECT category_id, category_name FROM categories "
+        "WHERE category_name = ? COLLATE NOCASE LIMIT 1",
+        (wanted,),
+    ).fetchone()
+    if row:
+        return Category(category_id=row[0], category_name=row[1])
+
+    rows = conn.execute(
+        "SELECT category_id, category_name FROM categories "
+        "WHERE category_name LIKE ? ESCAPE '\\' ORDER BY category_name",
+        (f"%{_like_escape(wanted)}%",),
+    ).fetchall()
+    if len(rows) == 1:
+        return Category(category_id=rows[0][0], category_name=rows[0][1])
+    if len(rows) > 1:
+        names = [r[1] for r in rows]
+        shown = ", ".join(names[:10]) + (f" (+{len(names) - 10} more)" if len(names) > 10 else "")
+        raise ToolError(
+            ErrorCode.AMBIGUOUS_CATEGORY,
+            f"'{wanted}' matches {len(names)} categories: {shown}.",
+            hint="Repeat the call with one of these exact category names.",
+        )
+    all_names = [r[0] for r in conn.execute("SELECT category_name FROM categories")]
+    lowered = {n.lower(): n for n in all_names}
+    close = [
+        lowered[n] for n in difflib.get_close_matches(wanted.lower(), lowered, n=5, cutoff=0.4)
+    ]
+    raise ToolError(
+        ErrorCode.NOT_FOUND,
+        f"No category matches '{wanted}'.",
+        hint=f"Closest categories: {', '.join(close)}." if close else "Search without a category.",
     )
