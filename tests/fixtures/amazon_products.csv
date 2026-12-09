@@ -1,0 +1,20 @@
+asin,title,imgUrl,productURL,stars,reviews,price,listPrice,category_id,isBestSeller,boughtInLastMonth
+B0HEAD0001,"Sony WH-1000XM5 Wireless Noise Canceling Headphones, Black",https://m.media-amazon.com/images/I/head1.jpg,https://www.amazon.com/dp/B0HEAD0001,4.6,5000,348.00,399.99,1,True,2000
+B0HEAD0002,"Bose QuietComfort Wireless Noise Canceling Headphones, Black",https://m.media-amazon.com/images/I/head2.jpg,https://www.amazon.com/dp/B0HEAD0002,4.5,3200,329.00,379.00,1,False,1000
+B0HEAD0003,JBL Tune 510BT Wireless On-Ear Headphones,https://m.media-amazon.com/images/I/head3.jpg,https://www.amazon.com/dp/B0HEAD0003,5.0,2,29.95,49.95,1,False,0
+B0HEAD0004,Soundcore by Anker Q20i Hybrid Active Noise Cancelling Headphones,https://m.media-amazon.com/images/I/head4.jpg,https://www.amazon.com/dp/B0HEAD0004,4.4,800,0.0,0.0,1,False,500
+B0HEAD0005,Wireless Earbuds Bluetooth 5.3 Headphones,https://m.media-amazon.com/images/I/head5.jpg,https://www.amazon.com/dp/B0HEAD0005,0.0,0,19.99,0.0,1,False,0
+b0head0006,  Sennheiser   HD 560S Open-Back Headphones  ,https://m.media-amazon.com/images/I/head6.jpg,,4.7,1500,149.95,199.95,1,False,100
+B0HEAD0001,Sony WH-1000XM5 duplicate row,https://m.media-amazon.com/images/I/dup.jpg,https://www.amazon.com/dp/B0HEAD0001,4.0,10,300.00,0.0,1,False,0
+B0SPKR0001,JBL Flip 6 Portable Bluetooth Speaker,https://m.media-amazon.com/images/I/spk1.jpg,https://www.amazon.com/dp/B0SPKR0001,4.8,12000,99.95,129.95,2,True,5000
+B0SPKR0002,"Sonos Era 100 Smart Speaker & 50% off $ deal #1 {fun} ~ 🎵",https://m.media-amazon.com/images/I/spk2.jpg,https://www.amazon.com/dp/B0SPKR0002,4.3,640,249.00,0.0,2,False,300
+B0SPKR0003,Pioneer TS-A6970F 6x9 Car Audio Speakers,,https://www.amazon.com/dp/B0SPKR0003,4.6,2100,89.99,0.0,3,False,200
+B0SPKR0004,Broken rating speaker,https://m.media-amazon.com/images/I/spk4.jpg,https://www.amazon.com/dp/B0SPKR0004,7.5,12,45.00,0.0,3,False,0
+B0TRUCK001,"Tonka Steel Classics Mighty Dump Truck",https://m.media-amazon.com/images/I/trk1.jpg,https://www.amazon.com/dp/B0TRUCK001,4.7,900,29.99,34.99,4,False,50
+B0KEYB0001,Logitech MX Keys Advanced Wireless Illuminated Keyboard,https://m.media-amazon.com/images/I/kb1.jpg,https://www.amazon.com/dp/B0KEYB0001,4.6,9000,99.99,119.99,5,True,3000
+B0KEYB0002,2PCS Replacement Keycaps for Mechanical Keyboard,https://m.media-amazon.com/images/I/kb2.jpg,https://www.amazon.com/dp/B0KEYB0002,3.9,45,abc,-5,5,false,-3
+B0ORPHAN01,Mystery item in an unknown category,https://m.media-amazon.com/images/I/orph.jpg,https://www.amazon.com/dp/B0ORPHAN01,4.0,10,12.50,0.0,999,False,0
+B0NOTITLE1,,https://m.media-amazon.com/images/I/nt.jpg,https://www.amazon.com/dp/B0NOTITLE1,4.0,10,12.50,0.0,6,False,0
+B0NOTITLE2,NULL,https://m.media-amazon.com/images/I/nt2.jpg,https://www.amazon.com/dp/B0NOTITLE2,4.0,10,12.50,0.0,6,False,0
+BADID,Short ID product,https://m.media-amazon.com/images/I/bad.jpg,https://www.amazon.com/dp/BADID,4.0,10,12.50,0.0,6,False,0
+B0LUGG0001,"Samsonite Freeform Hardside Expandable Luggage, Black, Carry-On 21-Inch",https://m.media-amazon.com/images/I/lug1.jpg,https://www.amazon.com/dp/B0LUGG0001,4.5,25000,139.99,0.0,6,False,2000

@@ -14,6 +14,12 @@ Downloaded by `just download` (spec 01 §6.1) into `data/raw/`:
 The source has **no brand, no description and no category hierarchy** (see D-02). If
 `inspect_dataset.py` finds different columns, update this spec before writing the ingestion code.
 
+### 1.1 Profile of the real data (`just inspect`, 2026-12-09)
+
+1,426,337 products, 248 categories. No duplicate ASINs, no malformed ASINs, no orphan
+categories. `price == 0`: 32,772. `listPrice == 0`: 1,080,503. `stars == 0`: 131,023, all of
+them with `reviews == 0`. One title is the literal text `NULL` (ASIN `B00758A9CE`).
+
 ## 2. `scripts/inspect_dataset.py`
 
 It reads both CSVs (products in chunks of 200,000 rows) and writes `data/dataset_profile.json`
@@ -91,7 +97,7 @@ Cleaning is done by pure functions on a pandas `DataFrame` chunk, so they can be
 | Target column | Source | Rule |
 | ------------- | ------ | ---- |
 | `product_id` | `asin` | Strip and uppercase. Drop the row if empty or not `^[A-Z0-9]{10}$` (counted as `invalid_id`). |
-| `product_title` | `title` | Strip, collapse whitespace. Drop the row if empty (`missing_title`). |
+| `product_title` | `title` | Strip, collapse whitespace. Drop the row if empty or a placeholder (`NULL`, `NaN`, `None`, `N/A`, any case) (`missing_title`). |
 | `category_id` | `category_id` | Integer. If it is not in the categories table, set it to `NULL` (`orphan_category`). |
 | `product_price` | `price` | Float rounded to 2 dp. `<= 0` or unparseable → `NULL` (`price_unknown`). |
 | `product_original_price` | `listPrice` | Same as price. |
@@ -126,8 +132,12 @@ else NULL
 
 `BRAND_STOPWORDS` is a module constant that starts with: `the, a, an, new, for, with, and,
 pack, set, men's, women's, kids, mens, womens, 1, 2, 3, premium, original, professional,
-upgraded, portable, wireless, mini, large, small`. Extend it after looking at
-`dataset_profile.json`. Keep the casing from the title (`Samsung`, `JBL`).
+upgraded, portable, wireless, mini, large, small`. It was extended with the
+generic words found among the most common first words of real titles (colours, materials,
+audiences, product types…). A token that is a quantity or unit (`2pcs`, `10-pack`, `14k`, `12V`,
+`65W`) is also rejected. Keep the casing from the title (`Samsung`, `JBL`). Result on the full
+dataset: 541,708 products (38%) have no brand; the top brands are real (`uxcell`, `Disney`,
+`LEGO`, `HP`, `3M`…).
 
 ## 5. Load procedure (`scripts/create_database.py`, `ingestion/load.py`)
 

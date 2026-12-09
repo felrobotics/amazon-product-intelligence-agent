@@ -78,7 +78,7 @@ SQLite, so a session can be resumed.
 
 | Phase | Scope | State |
 | ----- | ----- | ----- |
-| 1 | Environment, dataset download, SQLite database | In progress: environment ✅, `just download` ✅, database next |
+| 1 | Environment, dataset download, SQLite database | ✅ Done: `just download`, `just inspect`, `just db` (~35 s, 1,426,336 products), `just validate-db` (9/9 checks) |
 | 2 | Google Sheets MCP integration | Not started |
 | 3 | Core tools: search, comparison, currency, web search | Not started |
 | 4 | LaTeX PDF comparison report | Not started |
@@ -101,7 +101,26 @@ SQLite, so a session can be resumed.
 just setup                  # install Python 3.13 and sync .venv from uv.lock
 cp .env.example .env        # then fill in the keys you need (see below)
 just download               # Kaggle dataset -> data/raw/ (about 99 MB zipped, 359 MB unzipped)
+just inspect                # profile the CSVs -> data/dataset_profile.json
+just db                     # build data/amazon_products.db (~35 s, ~650 MB)
+just validate-db            # integrity, counts, indexes, FTS smoke test
 ```
+
+### Data pipeline
+
+`just download` fetches the raw data. `just db` does not download anything: it turns the
+downloaded CSVs into the SQLite database that the agent queries. Run the steps in this order:
+
+| Step | What it does | Reads | Writes |
+| ---- | ------------ | ----- | ------ |
+| `just download` | Gets the dataset from Kaggle | Kaggle | `data/raw/amazon_products.csv`, `data/raw/amazon_categories.csv` |
+| `just inspect` | Profiles the CSVs, read-only (optional) | the CSVs | `data/dataset_profile.json` |
+| `just db` | Cleans the rows and builds the database | the CSVs | `data/amazon_products.db`, `data/ingestion_report.json` |
+| `just validate-db` | Checks that the database is sound | the database | nothing (prints PASS/FAIL) |
+
+- If the CSVs are missing, `just db` stops and tells you to run `just download` first.
+- If the database already exists, `just db` refuses to overwrite it. Use `just db --force` to rebuild it.
+- `just db --limit 10000` loads only the first 10,000 products, for a quick test build.
 
 Run `just` with no arguments to list every recipe.
 
@@ -124,8 +143,8 @@ Run `just` with no arguments to list every recipe.
 | `just setup` | Install Python 3.13 and sync `.venv` | ✅ |
 | `just download [--force]` | Download the Kaggle dataset into `data/raw/`; skipped if already present | ✅ |
 | `just test` / `just lint` / `just fmt` | Tests (pytest), lint and format (ruff) | ✅ |
-| `just inspect` | Profile the raw CSVs | Phase 1 |
-| `just db [--force]` / `just validate-db` | Build and validate `data/amazon_products.db` | Phase 1 |
+| `just inspect` | Profile the raw CSVs into `data/dataset_profile.json` | ✅ |
+| `just db [--force] [--limit N]` / `just validate-db` | Build and validate `data/amazon_products.db` (writes `data/ingestion_report.json`) | ✅ |
 | `just mcp-tools` | List the Google Sheets MCP tools | Phase 2 |
 | `just run` / `just compare-sheet` | Interactive agent / batch spreadsheet comparison | Phase 6 |
 | `just clean` | Remove caches and generated reports | ✅ |
@@ -136,7 +155,8 @@ Run `just` with no arguments to list every recipe.
 (licence ODC-By). It is a catalog snapshot with these columns:
 `asin, title, imgUrl, productURL, stars, reviews, price, listPrice, category_id, isBestSeller, boughtInLastMonth`,
 plus a categories file (`id, category_name`). There is no brand or description column, so the
-brand is inferred from the product title (spec 02).
+brand is inferred from the product title (spec 02). It is a best-effort guess: about 38% of
+products get no brand, and some generic first words still slip through.
 
 ## Project layout
 

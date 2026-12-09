@@ -1,0 +1,78 @@
+"""Database access layer (spec 02 §7): connections, the shared SELECT, row -> Product."""
+
+from __future__ import annotations
+
+import re
+import sqlite3
+from pathlib import Path
+
+from product_intel.errors import ErrorCode, ToolError
+from product_intel.models import Category, Money, Product, discount_pct
+
+PRODUCT_SELECT = """
+SELECT p.product_id, p.product_title, p.category_id, c.category_name,
+       p.product_price, p.product_original_price, p.product_rating, p.product_reviews_count,
+       p.product_brand, p.product_url, p.product_image_url, p.is_best_seller,
+       p.bought_in_last_month
+FROM products AS p
+LEFT JOIN categories AS c ON c.category_id = p.category_id
+"""
+
+# Anything that is not a letter or digit separates words, so FTS operators, quotes, column
+# filters (`title:`), prefixes (`*`) and grouping can never reach MATCH.
+_FTS_WORD_RE = re.compile(r"[^\W_]+", re.UNICODE)
+
+
+def connect(path: Path | None = None, *, readonly: bool = True) -> sqlite3.Connection:
+    """Open the catalog database. Read-only connections can never write."""
+    if path is None:
+        from product_intel.config import get_settings
+
+        settings = get_settings()
+        path = settings.resolve(settings.database_path)
+    if not path.is_file():
+        raise ToolError(
+            ErrorCode.DB_UNAVAILABLE,
+            f"The product database {path} does not exist.",
+            hint="run `just db`",
+        )
+    if readonly:
+        conn = sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True)
+    else:
+        conn = sqlite3.connect(path)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys=ON")
+    if readonly:
+        conn.execute("PRAGMA query_only=ON")
+    return conn
+
+
+def fts_query(text: str) -> str:
+    """Turn free text into a safe FTS5 query: quoted words joined by spaces (implicit AND)."""
+    words = _FTS_WORD_RE.findall(text)
+    return " ".join(f'"{w}"' for w in words)
+
+
+def row_to_product(row: sqlite3.Row) -> Product:
+    """Map a row selected with PRODUCT_SELECT to the shared Product model."""
+    price, original = row["product_price"], row["product_original_price"]
+    category = (
+        Category(category_id=row["category_id"], category_name=row["category_name"])
+        if row["category_id"] is not None and row["category_name"] is not None
+        else None
+    )
+    return Product(
+        product_id=row["product_id"],
+        title=row["product_title"],
+        brand=row["product_brand"],
+        category=category,
+        price=Money(amount=price) if price is not None else None,
+        original_price=Money(amount=original) if original is not None else None,
+        discount_pct=discount_pct(price, original),
+        rating=row["product_rating"],
+        reviews_count=row["product_reviews_count"],
+        is_best_seller=bool(row["is_best_seller"]),
+        bought_in_last_month=row["bought_in_last_month"],
+        url=row["product_url"],
+        image_url=row["product_image_url"],
+    )
